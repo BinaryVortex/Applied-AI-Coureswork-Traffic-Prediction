@@ -17,9 +17,9 @@ Notebook: **`Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb`** · Data: `data/
 
 **Planning MLP:** 239.9 MAE · **Nowcast** (t−1 h lag): **164.5** MAE · **54** unique features  
 
-**Runtime:** `QUICK_RUN = False` ≈ **5 minutes** (~283 s measured in-notebook); `QUICK_RUN = True` ≈ **2 minutes** smoke test. Submit with **`QUICK_RUN = False`**.
+**Runtime:** `QUICK_RUN = False` — about **10–20 minutes** on a laptop CPU (last Run All ≈ **1051 s** in-notebook; depends on load). `QUICK_RUN = True` ≈ **2 minutes** smoke test. Submit with **`QUICK_RUN = False`**.
 
-**Tuning (round 3):** 6-config MLP grid, `max_iter` 80/100 — tuning ~154 s (was ~333 s with 9 configs).
+**Tuning:** 6-config MLP grid, `max_iter` 80/100 — tuning ~154 s on last Run All.
 
 ---
 
@@ -31,6 +31,6 @@ pip install pandas numpy scikit-learn matplotlib seaborn ucimlrepo jupyter
 
 **Kernel → Restart & Run All.** See **How to run** in the notebook for `QUICK_RUN` and `GITHUB_RAW_URL`.
 
-Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents3.md` (checklist, not for upload).
+Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents*.md` (local checklists, not for upload).
 
 **Due:** 6 Jan 2027, 1:00 pm — confirm timezone with module leader.
