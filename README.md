@@ -1,38 +1,25 @@
 # Applied AI — Coursework 1 (6COSC020W)
 
-**Student:** Kahatuduwage Disandu Anuk Perera · **ID:** W2052093  
-**Module:** 6COSC020W Applied AI, University of Westminster  
+**Student:** Kahatuduwage Disandu Anuk Perera · **W2052093**
+
+Notebook: **`Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb`** · Data: `data/Metro_Interstate_Traffic_Volume.csv`
 
 ---
 
-## Project summary
+## Results (2018+ test, last Run All)
 
-Predict **hourly traffic volume** on westbound **I-94** (Minneapolis–St Paul) from **calendar and weather**, comparing regression, MLP, and clustering, with an **MLP prototype** vs **naive** and **ridge** baselines.
+| Model | MAE | RMSE | R² |
+|--------|-----|------|-----|
+| Naive | 272.9 | 473.1 | 0.943 |
+| Ridge | 554.2 | 752.5 | 0.855 |
+| **MLP** | **239.9** | 407.2 | **0.957** |
+| HistGradientBoosting | 231.3 | 379.6 | 0.963 |
 
-| Deliverable | File |
-|-------------|------|
-| Notebook | `Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb` |
-| Dataset | `data/Metro_Interstate_Traffic_Volume.csv` |
-| Pipeline diagram | Part C1 (inline in notebook + `architecture.png`) |
+**Planning MLP:** 239.9 MAE · **Nowcast** (t−1 h lag): **164.5** MAE · **54** unique features  
 
-Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents2.md` (review checklist — not for upload).
+**Runtime:** `QUICK_RUN = False` ≈ **5 minutes** (~283 s measured in-notebook); `QUICK_RUN = True` ≈ **2 minutes** smoke test. Submit with **`QUICK_RUN = False`**.
 
----
-
-## Results (2018+ test hold-out, last Run All)
-
-| Model | MAE (veh/h) | RMSE | R² |
-|--------|------------:|-----:|---:|
-| Naive (dow×hour) | 273.0 | 472.8 | 0.943 |
-| Ridge | 554.8 | 753.7 | 0.854 |
-| **MLP** | **239.8** | 405.2 | **0.958** |
-| HistGradientBoosting (extra) | 230.8 | 380.4 | 0.963 |
-
-**Planning vs nowcast (MLP):** planning MAE **239.8** (calendar + weather only) vs nowcast with true **t−1 h** volume **167.6** (hour-based lag; ~2,591 rows dropped without a previous hour).
-
-**Features:** 54 unique columns (cyclical `dow_*` no longer duplicated in one-hot list).
-
-**Runtime:** full **Restart & Run All** ≈ **1,516 s (~25 min)** on this machine (MLP tuning grid dominates).
+**Tuning (round 3):** 6-config MLP grid, `max_iter` 80/100 — tuning ~154 s (was ~333 s with 9 configs).
 
 ---
 
@@ -42,8 +29,8 @@ Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents2.md` (review checklist — 
 pip install pandas numpy scikit-learn matplotlib seaborn ucimlrepo jupyter
 ```
 
-Open `Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb` → **Kernel → Restart & Run All** (allow ~25+ min on CPU).
+**Kernel → Restart & Run All.** See **How to run** in the notebook for `QUICK_RUN` and `GITHUB_RAW_URL`.
 
-Data: `data/` or UCI fallbacks; optional `GITHUB_RAW_URL` in Setup.
+Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents3.md` (checklist, not for upload).
 
-**Due:** 6 Jan 2027, 1:00 pm (confirm timezone with module leader).
+**Due:** 6 Jan 2027, 1:00 pm — confirm timezone with module leader.

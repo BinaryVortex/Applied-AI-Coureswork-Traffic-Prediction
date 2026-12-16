@@ -1,33 +1,60 @@
-# Examiner Q&A (selected)
+# Examiner Q&A prep (15+ questions)
 
-*Metrics: Dec 2026 run after round-2 fixes.*
+*Answers based on last executed notebook (`QUICK_RUN = False`). Expand in your own voice for the viva.*
 
-1. **Chronological split?** Train ≤2016, val 2017, test 2018+; assert on date ordering.
+1. **Why chronological split?**  
+   Traffic is ordered in time. A random split would let the model see future hours while training and inflate scores. I use train through 2016, validation 2017, and test 2018+, with an assert that the latest train timestamp is before the first validation timestamp.
 
-2. **Scaler on train only?** Avoids leakage from val/test into preprocessing.
+2. **Why scale only on training data?**  
+   The scaler’s mean and variance must reflect only what the model is allowed to know at deployment time. Fitting on validation or test leaks future distribution information into preprocessing.
 
-3. **Why ridge &lt; naive?** Naive uses 168 dow×hour means; ridge is mostly additive on one-hots.
+3. **Why is ridge worse than naive?**  
+   The naive model stores the mean volume for each of 168 (weekday × hour) slots from training. Ridge on one-hot hour and weekday features is mostly additive unless we add explicit interactions, so it cannot match those slot means as closely.
 
-4. **Duplicate features?** `startswith("dow_")` matched `dow_sin`/`dow_cos` twice — fixed with `re.fullmatch(r"dow_\\d+")`; **54** unique columns.
+4. **Duplicate feature columns — what happened?**  
+   I originally collected `dow_*` with `startswith("dow_")`, which also picked up cyclical `dow_sin` and `dow_cos` already listed in `CALENDAR_FEATURES`. That gave 56 columns with duplicates. I fixed it with `re.fullmatch(r"dow_\d+")` and `dict.fromkeys`, leaving **54** unique names so `StandardScaler` is safe on newer sklearn.
 
-5. **Weather ablation?** Calendar dominates; ridge weather gain small; MLP can worsen slightly with weather features.
+5. **How much does weather help?**  
+   On the ablation table, calendar-only ridge MAE is slightly higher than calendar+weather; the percentage gain is under about 1%. Weather-only models are much worse. Calendar dominates (H1).
 
-6. **MLP vs HGB?** Test MAE ~**240** vs ~**231**; HGB slightly better on this tabular task.
+6. **Why implement MLP if HistGradientBoosting wins?**  
+   The brief requires a module-taught technique; MLP is our prototype. HGB is an honest extra baseline on tabular data. I report both and explain that HGB is slightly better here while the MLP still beats ridge and meets the learning objective.
 
-7. **Planning vs nowcast?** Planning **~240** MAE; nowcast with `shift(1, freq="h")` **~168** MAE. Row-based `shift(1)` gave **~701** MAE (wrong lag across missing hours) — fixed in round 2.
+7. **Planning vs nowcast?**  
+   Planning uses only calendar and weather. Nowcast adds the true previous **hour’s** volume with `shift(1, freq="h")`. Planning MAE is about **240**; nowcast about **165**. Nowcast needs live loops and answers a different operational question.
 
-8. **Holiday flag bug (round 1)?** `read_csv` turned `"None"` into NaN → all days flagged holiday; fixed with `notna()`.
+8. **Why did nowcast fail at first?**  
+   Row-based `shift(1)` treated the previous **row** as lag-1. With ~23% missing hours, that could be many hours in the past, giving MAE around 700. Time-based shift fixes it.
 
-9. **Lag feature pitfall?** ~22.8% missing hours → previous *row* ≠ previous *hour*; always align lags on `date_time` index.
+9. **Holiday flag bug?**  
+   `read_csv` turned the string `"None"` into NaN, so almost every day was flagged holiday. Fixed with `notna()` and proper checks; about **53** holiday days now.
 
-10. **C1 diagram?** Saved PNG **and** `display(Image(...))` so markers see it in the `.ipynb` only upload.
+10. **Reproducibility check — what was wrong?**  
+    The test refit an MLP with different `max_iter` than the final model. Now both use the same `mlp_params` dict from `build_mlp_params()`. A second fit with the same seed should match on 40 test rows.
 
-11. **Sustainability metric?** `MAE_gain_vs_naive / train_Wh` (not MAE÷Wh); MLP **incl. tuning** row sums grid + fit energy.
+11. **Why split end at `23:59:59` on 31 December?**  
+    Parsing `"2016-12-31"` as midnight excluded 31 December daytime hours from training. End-of-day timestamps put full calendar years in the correct fold.
 
-12. **EDI?** Single sensor; worse errors in rush/bad weather; colour-blind palette.
+12. **What does `QUICK_RUN` do?**  
+    It shrinks the MLP grid, lowers tuning `max_iter`, and reduces permutation-importance repeats. Last timing: about **2 min** vs **5 min** default. Metrics differ slightly; submission uses `QUICK_RUN = False`.
 
-13. **`[VERIFY]` refs?** Student must replace with checked Harvard entries before submission.
+13. **EDI relative error by hour?**  
+    Absolute MAE peaks at rush hours. Relative error (MAE ÷ volume) peaks at low-traffic night hours (e.g. hour 23). I do not claim shift-worker impacts without bespoke data; I report what the table shows.
 
-14. **LLM disclosure?** Student fills honestly; Part A no longer duplicates LLM paragraph.
+14. **C1 diagram visibility?**  
+    The pipeline PNG is saved and displayed with `IPython.display.Image` so markers see it inside the `.ipynb` upload.
 
-15. **Runtime?** ~**25 min** Run All on reference machine (MLP grid).
+15. **Environmental cost?**  
+    I report training seconds and compute `MAE_gain_vs_naive / Wh`, not MAE÷Wh. MLP tuning energy is rolled into an “MLP incl. tuning” row.
+
+16. **Why HistGradientBoosting beats MLP?**  
+    Tree ensembles often excel on heterogeneous tabular features without careful scaling. Our MLP still shows value vs ridge and satisfies the module requirement; HGB is the stronger empirical model here.
+
+17. **Why does reproducibility matter?**  
+    It shows the pipeline is deterministic given the seed and documents that tests match the real model configuration—not a loose refit that always drifts.
+
+18. **Split timestamps you expect?**  
+    Train should end on 2016-12-31 23:00, validation all of 2017, test from 2018-01-01 onward (printed in the preprocessing cell).
+
+19. **`[VERIFY]` references?**  
+    Student replaces every tag with a checked Harvard reference before submission.
