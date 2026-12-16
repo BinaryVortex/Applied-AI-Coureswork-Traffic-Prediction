@@ -31,6 +31,6 @@ pip install pandas numpy scikit-learn matplotlib seaborn ucimlrepo jupyter
 
 **Kernel → Restart & Run All.** See **How to run** in the notebook for `QUICK_RUN` and `GITHUB_RAW_URL`.
 
-Supporting: `VIDEO_SCRIPT.md`, `QA_PREP.md`, `agents*.md` (local checklists, not for upload).
+Supporting (not uploaded to Blackboard): `VIDEO_SCRIPT.md`, `QA_PREP.md`.
 
 **Due:** 6 Jan 2027, 1:00 pm — confirm timezone with module leader.

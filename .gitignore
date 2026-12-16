@@ -7,13 +7,4 @@ venv/
 *.egg-info/
 .DS_Store
 Thumbs.db
-metrics_summary.json
-_cells_dump.txt
-_patch_markdown.json
-_patch_notebook.py
-_repair_notebook_structure.py
-_wordcount.py
-_extract_metrics.py
-_benchmark_quick.py
-_quick_run_temp*
-patch_content/
+architecture.png
