@@ -13,4 +13,5 @@ _patch_markdown.json
 _patch_notebook.py
 _repair_notebook_structure.py
 _wordcount.py
+_extract_metrics.py
 patch_content/

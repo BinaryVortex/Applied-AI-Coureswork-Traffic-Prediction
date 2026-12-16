@@ -1,62 +1,33 @@
-# Examiner Q&A prep (15+ questions)
+# Examiner Q&A (selected)
 
-*Metrics from executed notebook after holiday-flag fix (Dec 2026). Re-check after your own Run All.*
+*Metrics: Dec 2026 run after round-2 fixes.*
 
-1. **Why chronological split instead of random?**  
-   Traffic is time-ordered; random splits leak future patterns into training. Train/val/test are separated by date with an assert on ordering.
+1. **Chronological split?** Train ≤2016, val 2017, test 2018+; assert on date ordering.
 
-2. **Why scale only on the training set?**  
-   Fitting the scaler on validation or test would transmit information from those periods into preprocessing.
+2. **Scaler on train only?** Avoids leakage from val/test into preprocessing.
 
-3. **What is the naive baseline doing?**  
-   Mean `traffic_volume` for each `(day_of_week, hour)` from training only — capturing weekly diurnal patterns.
+3. **Why ridge &lt; naive?** Naive uses 168 dow×hour means; ridge is mostly additive on one-hots.
 
-4. **Why does ridge underperform naive?**  
-   Naive uses **168 slot means** (hour×weekday). Ridge on one-hot hour and weekday is mainly **additive** without explicit interaction terms.
+4. **Duplicate features?** `startswith("dow_")` matched `dow_sin`/`dow_cos` twice — fixed with `re.fullmatch(r"dow_\\d+")`; **54** unique columns.
 
-5. **How much does weather help?**  
-   Ablation: Ridge MAE calendar ≈558 vs all ≈555 (~0.6% gain). Weather-only models have very low R². Calendar dominates (H1 supported).
+5. **Weather ablation?** Calendar dominates; ridge weather gain small; MLP can worsen slightly with weather features.
 
-6. **Does the MLP beat ridge?**  
-   Yes — test MAE ≈238 (MLP) vs ≈555 (ridge).
+6. **MLP vs HGB?** Test MAE ~**240** vs ~**231**; HGB slightly better on this tabular task.
 
-7. **Does the MLP beat naive?**  
-   Yes — MAE ≈238 vs ≈273 (~13% relative improvement), but with substantial tuning time and ~17k parameters.
+7. **Planning vs nowcast?** Planning **~240** MAE; nowcast with `shift(1, freq="h")` **~168** MAE. Row-based `shift(1)` gave **~701** MAE (wrong lag across missing hours) — fixed in round 2.
 
-8. **Why HistGradientBoosting?**  
-   Strong tabular baseline (extra to module techniques). Here it slightly beats the MLP (~231 vs ~238 MAE) — discuss when NNs are still justified (integration with other deep pipelines, different feature types).
+8. **Holiday flag bug (round 1)?** `read_csv` turned `"None"` into NaN → all days flagged holiday; fixed with `notna()`.
 
-9. **Why not lagged volume in the main model?**  
-   Planning scenario: only future calendar and forecast weather. Lag model is **nowcasting** when sensors are live.
+9. **Lag feature pitfall?** ~22.8% missing hours → previous *row* ≠ previous *hour*; always align lags on `date_time` index.
 
-10. **How did you tune the MLP?**  
-    Nine configs (3 layer shapes × 3 alphas) on **validation MAE** with early stopping; test used once for reporting.
+10. **C1 diagram?** Saved PNG **and** `display(Image(...))` so markers see it in the `.ipynb` only upload.
 
-11. **Walk-forward validation?**  
-    Ridge: train through year k, test year k+1 — monitors drift across years.
+11. **Sustainability metric?** `MAE_gain_vs_naive / train_Wh` (not MAE÷Wh); MLP **incl. tuning** row sums grid + fit energy.
 
-12. **Where does the model fail?**  
-    Higher MAE in rush hours; snow/rain/storm segments; see Part D tables with row counts.
+12. **EDI?** Single sensor; worse errors in rush/bad weather; colour-blind palette.
 
-13. **EDI concerns?**  
-    Single-sensor bias; errors in bad weather when drivers need reliable info; colour-blind palette; aggregate data — low privacy risk.
+13. **`[VERIFY]` refs?** Student must replace with checked Harvard entries before submission.
 
-14. **Environmental impact?**  
-    MLP tuning ~14+ minutes CPU dominates energy vs ridge/naive; discuss accuracy per Wh in Part E table.
+14. **LLM disclosure?** Student fills honestly; Part A no longer duplicates LLM paragraph.
 
-15. **You found a bug in your holiday flag. What was it and how did it change results?**  
-    `pd.read_csv` read `"None"` as NaN, so `astype(str) != "None"` never matched and **~1860 days** were treated as holidays instead of **~53**. After fixing with `notna()`, `is_holiday` varies correctly, holiday error analysis is meaningful, and ablation metrics shift slightly (ridge/MLP test MAE updated in the summary table).
-
-16. **`[VERIFY]` references — what must you do?**  
-    Replace every tagged citation with a checked Harvard entry from Scholar/IEEE/UCI before submission.
-
----
-
-## Remaining `[VERIFY]` items (student)
-
-- UCI dataset 492 full citation and donor (Hogue)  
-- Vlahogianni, Karlaftis and Golias (2014) — exact title/pages  
-- Li et al. DCRNN (ICLR 2018) — metrics optional  
-- Yu et al. STGCN (IJCAI 2018)  
-- RL traffic signal control survey  
-- Optional: empirical weather vs calendar uplift paper  
+15. **Runtime?** ~**25 min** Run All on reference machine (MLP grid).
