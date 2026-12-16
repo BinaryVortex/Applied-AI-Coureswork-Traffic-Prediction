@@ -36,7 +36,7 @@
     Parsing `"2016-12-31"` as midnight excluded 31 December daytime hours from training. End-of-day timestamps put full calendar years in the correct fold.
 
 12. **What does `QUICK_RUN` do?**  
-    It shrinks the MLP grid, lowers tuning `max_iter`, and reduces permutation-importance repeats. Last timing: about **2 min** vs **5 min** default. Metrics differ slightly; submission uses `QUICK_RUN = False`.
+    It shrinks the MLP grid, lowers tuning `max_iter`, and reduces permutation-importance repeats. Default Run All takes roughly **10–20 minutes** on a laptop CPU depending on load (last measured **1051 s**); `QUICK_RUN` finishes much faster but metrics differ slightly. Submission uses `QUICK_RUN = False`.
 
 13. **EDI relative error by hour?**  
     Absolute MAE peaks at rush hours. Relative error (MAE ÷ volume) peaks at low-traffic night hours (e.g. hour 23). I do not claim shift-worker impacts without bespoke data; I report what the table shows.

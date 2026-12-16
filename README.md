@@ -17,9 +17,9 @@ Notebook: **`Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb`** · Data: `data/
 
 **Planning MLP:** 239.9 MAE · **Nowcast** (t−1 h lag): **164.5** MAE · **54** unique features  
 
-**Runtime:** `QUICK_RUN = False` — about **10–20 minutes** on a laptop CPU (last Run All ≈ **1051 s** in-notebook; depends on load). `QUICK_RUN = True` ≈ **2 minutes** smoke test. Submit with **`QUICK_RUN = False`**.
+**Runtime:** `QUICK_RUN = False` — roughly **10–20 minutes** on a laptop CPU (last Run All **1051 s**, ~18 min; varies with machine load). `QUICK_RUN = True` is a much shorter smoke test for development (metrics differ slightly). Submit with **`QUICK_RUN = False`**.
 
-**Tuning:** 6-config MLP grid, `max_iter` 80/100 — tuning ~154 s on last Run All.
+**Tuning:** 6-config MLP grid, `max_iter` 80/100 — tuning ~**270 s** on last Run All (varies with machine load).
 
 ---
 

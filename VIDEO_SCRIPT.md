@@ -26,7 +26,7 @@
 
 **[5:45 – 6:45] EDI & sustainability (Part E)**
 
-"Part E discusses fairness of a single sensor, communicating uncertainty in bad weather, and an energy table with MAE gain per watt-hour. Default Run All took about five minutes on my machine; QUICK_RUN is a two-minute smoke test for development."
+"Part E discusses fairness of a single sensor, communicating uncertainty in bad weather, and an energy table with MAE gain per watt-hour. Default Run All takes roughly five to eighteen minutes depending on machine load; QUICK_RUN is a shorter smoke test for development."
 
 **[6:45 – 7:00] Close**
 
