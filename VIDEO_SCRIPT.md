@@ -1,6 +1,6 @@
 # Video presentation script (about 6–7 minutes)
 
-*Screen: title cell of `Cw1_W2052093_KahatuduwageDisanduAnukPerera.ipynb`. Speak naturally; adjust numbers if your re-run differs slightly.*
+*Screen: title cell of `Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb`. Numbers match the executed notebook after the holiday-flag fix.*
 
 ---
 
@@ -22,7 +22,7 @@ The research question is: how much volume can we explain with calendar alone ver
 
 **Clustering** — K-means on daily profiles finds traffic *regimes* like weekday rush-hour shapes; it supports interpretation even though it does not forecast by itself.
 
-I implemented the **MLP** because it is taught on the module and matches the non-linear diurnal patterns in the plots in Part C2."
+I implemented the **MLP** because it is taught on the module and matches the non-linear diurnal patterns in the Part C2 plots."
 
 ---
 
@@ -30,11 +30,11 @@ I implemented the **MLP** because it is taught on the module and matches the non
 
 "The dataset is the **Metro Interstate Traffic Volume** set from UCI — about forty-eight thousand hourly rows from twenty twelve to twenty eighteen.
 
-I load it from the `data` folder with a download fallback. Exploration shows strong rush-hour seasonality and lower weekend night-time flow.
+I load it from the `data` folder with UCI fallbacks. Exploration shows strong rush-hour seasonality.
 
-Pre-processing: I deduplicated multiple weather rows per hour, reported missing hours without interpolating the target, removed impossible temperatures, capped a rain outlier, converted holidays to a daily flag, and engineered cyclical time features plus one-hot hour and weekday for the linear model.
+Pre-processing: deduplicate weather rows per hour, report **about twenty-three percent missing hours** without interpolating the target, clean bad temperatures, cap a rain outlier, and build **`is_holiday`** by propagating real holiday names — fixing a bug where `read_csv` turned the string `None` into NaN and originally flagged almost every day as a holiday.
 
-Critically, I used a **chronological split** — train through twenty sixteen, validate twenty seventeen, test twenty eighteen — not a random split, so we do not leak future traffic into training. Scaling uses **StandardScaler fit on training data only**."
+I use a **chronological split** — train through twenty sixteen, validate twenty seventeen, test twenty eighteen plus. **StandardScaler** is fit on training data only."
 
 ---
 
@@ -42,32 +42,28 @@ Critically, I used a **chronological split** — train through twenty sixteen, v
 
 "Scroll to Part C4.
 
-The **naive baseline** is the mean volume for each weekday-and-hour slot from training — test MAE about **273** vehicles per hour.
+The **naive baseline** — mean volume per weekday and hour from training — test MAE about **273** vehicles per hour.
 
-**Tuned ridge regression** on calendar plus weather gives MAE about **557** — worse than naive because the naive rule encodes hour-by-weekday interactions explicitly, while ridge here is additive on one-hot features.
+**Ridge** on calendar plus weather gives MAE about **555**, worse than naive because naive encodes hour-by-weekday slots directly while ridge is mainly additive on one-hot features.
 
-The **MLP** achieves test MAE about **252** and R² about **0.95**, slightly beating naive and clearly beating ridge.
+The **MLP** gives test MAE about **238**, beating ridge clearly and naive by roughly **thirteen percent**. **HistGradientBoosting** is slightly better still at about **231** MAE — an honest extra baseline.
 
-The **ablation table** shows weather-only models fail — R² near zero — while calendar-only features carry almost all signal; adding weather improves ridge by only about **half a percent** MAE, which supports hypothesis H1.
+The **ablation table** shows weather-only models fail while calendar carries most signal; adding weather improves ridge by under **one percent** MAE — supporting H1.
 
-Show the two-week actual-versus-predicted plot and the residual histogram. Mention stretch work: seed variability, walk-forward validation, histogram-based gradient boosting, and the **nowcasting** model with lagged volume that is more accurate but needs live sensors."
+Show the two-week prediction plot, residual histogram, and mention walk-forward validation, seed variability, and the **nowcasting** model with lagged volume."
 
 ---
 
 **[5:00 – 6:30] Evaluation, EDI, sustainability, limitations**
 
-"In Part D, errors are higher in **rush hours** and on some **snow and rain** hours — hypothesis H3 is partly supported.
+"Part D includes proper verification tests and segment errors. Rush hours show higher error — supporting H3. Holiday analysis uses validation plus test years because test alone has few holidays.
 
-For **EDI**: a single motorway sensor does not represent every community; errors in bad weather matter for safety messaging.
+Part E discusses bias of a single sensor, accessibility with a colour-blind palette, and energy estimated from measured training times — the MLP tuning grid dominates CPU cost.
 
-For **sustainability**: ridge trains in milliseconds; the MLP took on the order of **tens of seconds** on CPU — still modest energy compared to large GPU training, but the accuracy gain over naive is small, so a transport agency might deploy the **cheaper baseline** unless every vehicle per hour matters.
-
-Limitations: one location, pre-COVID data, no incidents, no lag features in the main planning model, and possible concept drift after twenty eighteen.
-
-I used an LLM to help structure and code; I verified the notebook runs and I will verify every reference before submission."
+Limitations: one sensor, missing hours, pre-2018 data, no incidents."
 
 ---
 
 **[6:30 – 7:00] Close**
 
-"To conclude: **calendar structure dominates**; weather adds little in this dataset; the **MLP is best on test MAE** but **naive hour-by-weekday means** remain very competitive. Thank you."
+"To summarise: calendar dominates weather; the MLP adds value over ridge and naive but trees are competitive on this tabular data. Thank you."

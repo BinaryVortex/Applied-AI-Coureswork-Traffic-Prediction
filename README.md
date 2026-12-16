@@ -14,24 +14,27 @@ This project **predicts hourly traffic volume** on westbound **I-94** (Minneapol
 
 | Deliverable | File |
 |-------------|------|
-| Notebook (report + code) | `Cw1_W2052093_KahatuduwageDisanduAnukPerera.ipynb` |
+| Notebook (report + code) | `Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb` |
 | Dataset | `data/Metro_Interstate_Traffic_Volume.csv` |
-| Pipeline diagram | `architecture.png` (also generated in Part D) |
+| Pipeline diagram | `architecture.png` (generated under Part C1) |
 | Video | Record separately per module brief |
 
-Supporting (not for Blackboard unless useful): `VIDEO_SCRIPT.md`, `QA_PREP.md`, `Agents.md` (build spec).
+Supporting (not for Blackboard unless useful): `VIDEO_SCRIPT.md`, `QA_PREP.md`, `Agents.md` (fix checklist).
 
 ---
 
-## Results (2018 test hold-out, indicative)
+## Results (2018+ test hold-out)
 
-| Model | Test MAE (veh/h) | Test R² |
-|--------|------------------|---------|
-| Naive (weekday × hour mean) | ~273 | ~0.94 |
-| Ridge (calendar + weather) | ~557 | ~0.85 |
-| **MLP (prototype)** | **~252** | **~0.95** |
+*From last successful **Restart & Run All** (holiday-flag fix applied).*
 
-Calendar features dominate; weather adds only a small ridge MAE gain (~1%). The MLP slightly beats the naive baseline; ridge is weaker without hour×weekday interactions. See Part D in the notebook for H1–H3 and segment errors.
+| Model | Test MAE (veh/h) | Test R² (see notebook) |
+|--------|------------------|-------------------------|
+| Naive (weekday × hour mean) | 273.0 | ~0.94 |
+| Ridge (calendar + weather) | 554.8 | ~0.85 |
+| **MLP (prototype)** | **238.2** | ~0.94 |
+| HistGradientBoosting (extra) | 230.8 | ~0.95 |
+
+Calendar features dominate; ridge weather ablation gain ≈**0.6%** MAE. The MLP beats ridge strongly and naive by ~**13%** MAE, but **HistGradientBoosting** is slightly best on this tabular setup. Expect **~15–20 minutes** CPU time for the full MLP tuning grid + ablation.
 
 ---
 
@@ -40,13 +43,13 @@ Calendar features dominate; weather adds only a small ridge MAE gain (~1%). The 
 ```
 Applied-AI-CW-Final/
 ├── README.md
-├── Cw1_W2052093_KahatuduwageDisanduAnukPerera.ipynb
+├── Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb
 ├── architecture.png
 ├── data/
 │   └── Metro_Interstate_Traffic_Volume.csv
-├── VIDEO_SCRIPT.md          # optional — presentation script
-├── QA_PREP.md               # optional — viva-style Q&A
-└── Agents.md                # optional — Cursor build specification
+├── VIDEO_SCRIPT.md
+├── QA_PREP.md
+└── Agents.md
 ```
 
 ---
@@ -58,7 +61,7 @@ Applied-AI-CW-Final/
 - **Licence:** CC BY 4.0 — cite UCI and the dataset donor in your references (see notebook Part A).  
 - **Size:** ~48,204 hourly rows (Oct 2012 – Sep 2018).
 
-The notebook loads `data/Metro_Interstate_Traffic_Volume.csv`. If the file is missing, it attempts a UCI download via `ucimlrepo` or the archive URL.
+The notebook loads `data/Metro_Interstate_Traffic_Volume.csv`. If the file is missing, it attempts `ucimlrepo`, the archive gzip URL, or `GITHUB_RAW_URL` (optional constant in Setup).
 
 ---
 
@@ -75,34 +78,18 @@ pip install pandas numpy scikit-learn matplotlib seaborn ucimlrepo jupyter
 
 ## How to run
 
-1. Clone this repository.
-2. Open the project folder in Jupyter or VS Code.
-3. Open `Cw1_W2052093_KahatuduwageDisanduAnukPerera.ipynb`.
-4. **Kernel → Restart & Run All** (expect **~10–15 minutes** on CPU due to MLP tuning and ablation).
-
-Outputs are pre-executed in the committed notebook; a full re-run refreshes plots and metrics.
+1. Open the project folder in Jupyter or VS Code.
+2. Open `Cw1_w2052093_KahatuduwageDisanduAnukPerera.ipynb`.
+3. **Kernel → Restart & Run All** (allow time for MLP tuning).
 
 ---
 
-## Method (short)
+## Student checklist before submission
 
-- **Pre-processing:** dedupe timestamps, clean bad temps/rain, holiday flags, cyclical time + one-hot hour/DOW/weather, **no lagged volume** in the main model.  
-- **Split:** chronological train (≤2016), validation (2017), test (2018).  
-- **Models:** naive slot means, tuned ridge, tuned MLP; ablation (calendar / weather / both); extras: walk-forward, seed stability, HistGradientBoosting, planning vs nowcasting.  
-- **Parts A–E:** literature, technique comparison, implementation, evaluation, EDI & sustainability (see notebook).
+- [ ] FYP does not overlap domain + technique  
+- [ ] Replace all `[VERIFY]` references in the notebook  
+- [ ] Complete the LLM-use disclosure honestly  
+- [ ] Record the demonstration video  
+- [ ] Upload only the `.ipynb` (with embedded outputs) if that is what the brief requires  
 
----
-
-## Before official submission
-
-- Confirm **FYP** does not overlap this domain + technique.  
-- Replace all **`[VERIFY]`** references with checked Harvard citations.  
-- Edit **LLM disclosure** and written sections into your own voice.  
-- Record the **5–8 minute demonstration video**.  
-- Submit the **.ipynb** and video by **6 Jan 2027, 1:00pm** (module instructions).
-
----
-
-## Disclaimer
-
-This repository is for **academic coursework**. Code and text were developed with AI assistance (see notebook disclosure). The author is responsible for understanding, verifying, and demonstrating the work.
+**Due:** 6 January 2027, 1:00 pm (confirm timezone with module leader).
